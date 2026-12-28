@@ -167,6 +167,7 @@ figure img{cursor:zoom-in}
 .partner{border-top:1px solid #8886;padding:10px 0}
 #frage .partner button{margin:6px 4px 0;background:linear-gradient(#5a5f69,#3d4149);font-size:14px;padding:7px 12px}
 #befehl{display:block;margin-top:10px;word-break:break-all;user-select:all}
+.werte .wechsel{font-size:17px}
 </style></head><body><div id="gross" hidden></div>
 <section id="start">
  <h1 id="titel"></h1><p class="motto" id="motto"></p>
@@ -192,11 +193,17 @@ let daten,sammler=null,blaetter=[],stand=0,einzel=false;
 const sicher=t=>String(t).replace(/[&<>"']/g,z=>'&#'+z.charCodeAt(0)+';');
 const nr3=n=>String(n).padStart(3,'0');
 
+const GEMEINSCHAFT='!gemeinschaft';   /* kein Twitch-Name kann so heißen */
+let zuletzt='';
+function gemeinschaft(){const m={},so=new Set();
+ daten.sammler.forEach(k=>{Object.keys(k.m).forEach(n=>{if(k.m[n]>0)m[n]=1});(k.so||[]).forEach(x=>so.add(x))});
+ return {login:GEMEINSCHAFT,name:'der Community',m,so:[...so],gemeinschaft:true};}
+
 function seit(k){const t=(sammler.w||{})[k];return t?' data-wann="'+sicher(t)+'"':''}
 
 function platz(m){const [nr,metall,name]=m, n=sammler.m[nr]||0;
  const bild=n?'<img loading="lazy" src="m/'+nr3(nr)+'.webp" alt="'+sicher(name)+'">'
-   :'<div class="leer" data-fehlt="'+nr+'"><span>?</span></div>';
+   :'<div class="leer"'+(sammler.gemeinschaft?'':' data-fehlt="'+nr+'"')+'><span>?</span></div>';
  return '<figure class="'+metall+'"'+seit(nr)+'>'+(n>1?'<b class="mal">×'+n+'</b>':'')+bild+'<figcaption>'+sicher(name)+
   '<small>Nr. '+nr3(nr)+' · '+STUFE[metall]+'</small></figcaption></figure>';}
 
@@ -208,7 +215,7 @@ function seite(i){const teil=daten.muenzen.slice(i*12,i*12+12);
 const einband=()=>'<div class="deckel"><svg viewBox="0 0 200 150"><g fill="none" stroke="currentColor" stroke-width="3">'+
  '<path d="M70 140 L88 40 H112 L130 140 M112 48 L170 140 M78 96 H122 M83 68 H117 M88 40 L122 96 M112 40 L78 96"/>'+
  '<circle cx="100" cy="28" r="17"/><path d="M100 11V45 M83 28H117 M88 16L112 40 M112 16L88 40"/>'+
- '<path d="M10 140H190 M20 140V104H62V140 M32 104V66H42V104"/></g></svg><p class="ober">Das Sammelalbum von</p><h1>'+
+ '<path d="M10 140H190 M20 140V104H62V140 M32 104V66H42V104"/></g></svg><p class="ober">Das Sammelalbum '+(sammler.gemeinschaft?'':'von')+'</p><h1>'+
  sicher(sammler.name)+'</h1><p class="motto">'+sicher(daten.motto)+'</p><p class="ober">bei '+sicher(daten.titel)+'</p></div>';
 
 const rueckdeckel=()=>'<div class="deckel hinten"><svg viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="3">'+
@@ -226,11 +233,18 @@ function sonderseite(s){const meine=sammler.so||[], teil=daten.sonder.slice(s*12
 
 function ausgegeben(){return daten.sammler.reduce((s,k)=>s+Object.values(k.m).reduce((a,b)=>a+b,0)+(k.so||[]).length,0)}
 
-function werte(){const habe=Object.keys(sammler.m).length, alle=daten.muenzen.length, b=daten.befehle;
+function werteAlle(){const habe=Object.keys(sammler.m).length, alle=daten.muenzen.length;
+ return '<div class="werte"><h2>Community-Album</h2><p>Jede Münze, die schon einmal ausgegeben wurde.</p><div class="schild"><h3>'+
+ sicher(daten.motto)+'</h3><p>Gemeinsam gefördert.<br>Nur zum Anschauen.</p></div><div class="stand"><b>'+habe+
+ '</b> von '+alle+' Münzen<span><i style="width:'+(100*habe/alle)+'%"></i></span></div><p class="gesamt">Insgesamt ausgegeben: <b>'+
+ ausgegeben().toLocaleString('de-DE')+'</b> Münzen</p>'+(zuletzt?'<p><button class="wechsel" data-ziel="'+sicher(zuletzt)+
+ '">◀ Zurück zu deinem Album</button></p>':'<p></p>')+'</div>';}
+
+function werte(){if(sammler.gemeinschaft)return werteAlle();const habe=Object.keys(sammler.m).length, alle=daten.muenzen.length, b=daten.befehle;
  return '<div class="werte"><h2>Glück auf, Kumpel!</h2><p>Dieses Album gehört <strong>'+sicher(sammler.name)+
  '</strong>.</p><div class="schild"><h3>'+sicher(daten.motto)+'</h3><p><b>Respekt</b><br>Wir gehen anständig miteinander um.</p>'+
  '<p><b>Gemeinschaft</b><br>Keiner füllt sein Album allein. Wir tauschen fair.</p></div><div class="stand"><b>'+habe+
- '</b> von '+alle+' Münzen<span><i style="width:'+(100*habe/alle)+'%"></i></span></div><p class="gesamt">Insgesamt ausgegeben: <b>'+ausgegeben().toLocaleString('de-DE')+'</b> Münzen</p><ul>'+
+ '</b> von '+alle+' Münzen<span><i style="width:'+(100*habe/alle)+'%"></i></span></div><p class="gesamt">Insgesamt ausgegeben: <b>'+ausgegeben().toLocaleString('de-DE')+'</b> Münzen</p><p><button class="wechsel" data-ziel="'+GEMEINSCHAFT+'">Zum Community-Album ▶</button></p><ul>'+
  '<li><code>'+sicher(b.album)+'</code> dein Link zum Album</li>'+
  '<li><code>'+sicher(b.tausch)+' @Name Münze gegen Münze</code></li>'+
  '<li><code>'+sicher(b.annehmen)+'</code> oder <code>'+sicher(b.ablehnen)+'</code></li>'+
@@ -249,7 +263,9 @@ function aufbauen(){einzel=innerWidth<innerHeight;
  $('buch').style.width=(einzel?600:1200)+'px';$('buch').classList.toggle('einzel',einzel);
  $('innen').innerHTML=paare.map(()=>'<div class="blatt"></div>').join('');
  blaetter=[...document.querySelectorAll('.blatt')];
- blaetter.forEach((b,i)=>{b.inhalt=paare[i];b.onclick=e=>{const l=e.target.closest('[data-fehlt]');
+ blaetter.forEach((b,i)=>{b.inhalt=paare[i];b.onclick=e=>{const w=e.target.closest('.wechsel');
+  if(w){location.hash=w.dataset.ziel;return}
+  const l=e.target.closest('[data-fehlt]');
   if(l){fragen(+l.dataset.fehlt);return}
   const f=e.target.closest('figure');if(f&&f.querySelector('img')){gross(f);return}
   if(einzel){const r=b.getBoundingClientRect();blaettern(e.clientX<r.left+r.width/3?-1:1)}else blaettern(i<stand?-1:1)}});}
@@ -270,7 +286,8 @@ function passen(){if($('album').hidden)return;const w=einzel?600:1200;
  $('buch').style.transform='scale('+s+')';$('platzhalter').style.width=w*s+'px';$('platzhalter').style.height=820*s+'px';}
 
 function ansicht(){const name=decodeURIComponent(location.hash.slice(1)).toLowerCase();
- sammler=daten.sammler.find(s=>s.login===name)||null;
+ sammler=name===GEMEINSCHAFT?gemeinschaft():daten.sammler.find(s=>s.login===name)||null;
+ if(sammler&&!sammler.gemeinschaft)zuletzt=sammler.login;
  $('start').hidden=!!sammler;$('album').hidden=!sammler;$('frage').hidden=true;
  if(sammler){stand=0;aufbauen();passen();zeigen()}
  else{if(name)$('suche').value=name;auflisten()}}
@@ -317,7 +334,7 @@ addEventListener('keydown',e=>{if(!$('gross').hidden){if(e.key=='Escape')$('gros
 addEventListener('resize',()=>{if(sammler&&einzel!==(innerWidth<innerHeight)){aufbauen();stand=0;zeigen()}passen()});
 function gross(f){const i=f.querySelector('img');
  $('gross').innerHTML='<figure class="'+f.className+'"><img src="'+i.getAttribute('src')+'" alt="'+sicher(i.alt)+'">'+f.querySelector('figcaption').outerHTML+
-  '<p>'+(f.dataset.wann?'Erhalten am '+sicher(f.dataset.wann):'Erhalten vor der Datumserfassung')+'</p></figure>';
+  (sammler.gemeinschaft?'':'<p>'+(f.dataset.wann?'Erhalten am '+sicher(f.dataset.wann):'Erhalten vor der Datumserfassung')+'</p>')+'</figure>';
  $('gross').hidden=false;}
 $('gross').onclick=()=>{$('gross').hidden=true};
 addEventListener('hashchange',()=>{$('gross').hidden=true});
