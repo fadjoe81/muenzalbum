@@ -199,7 +199,11 @@ function gemeinschaft(){const m={},so=new Set();
  daten.sammler.forEach(k=>{Object.keys(k.m).forEach(n=>{if(k.m[n]>0)m[n]=1});(k.so||[]).forEach(x=>so.add(x))});
  return {login:GEMEINSCHAFT,name:'der Community',m,so:[...so],gemeinschaft:true};}
 
-function seit(k){const t=(sammler.w||{})[k];return t?' data-wann="'+sicher(t)+'"':''}
+function seit(k){const t=(sammler.w||{})[k];return ' data-nr="'+sicher(k)+'"'+(t?' data-wann="'+sicher(t)+'"':'')}
+
+/* nur im Community-Album: wer die Münze als Erster gezogen hat */
+function zuerst(k){const e=(daten.erst||{})[k];if(!e)return '';
+ return '<p>'+(e[0]?'Zuerst gezogen von <b>'+sicher(e[0])+'</b> am '+sicher(e[1]):'Vor Einführung gezogen')+'</p>';}
 
 function platz(m){const [nr,metall,name]=m, n=sammler.m[nr]||0;
  const bild=n?'<img loading="lazy" src="m/'+nr3(nr)+'.webp" alt="'+sicher(name)+'">'
@@ -334,7 +338,7 @@ addEventListener('keydown',e=>{if(!$('gross').hidden){if(e.key=='Escape')$('gros
 addEventListener('resize',()=>{if(sammler&&einzel!==(innerWidth<innerHeight)){aufbauen();stand=0;zeigen()}passen()});
 function gross(f){const i=f.querySelector('img');
  $('gross').innerHTML='<figure class="'+f.className+'"><img src="'+i.getAttribute('src')+'" alt="'+sicher(i.alt)+'">'+f.querySelector('figcaption').outerHTML+
-  (sammler.gemeinschaft?'':'<p>'+(f.dataset.wann?'Erhalten am '+sicher(f.dataset.wann):'Erhalten vor der Datumserfassung')+'</p>')+'</figure>';
+  (sammler.gemeinschaft?zuerst(f.dataset.nr):'<p>'+(f.dataset.wann?'Erhalten am '+sicher(f.dataset.wann):'Erhalten vor der Datumserfassung')+'</p>')+'</figure>';
  $('gross').hidden=false;}
 $('gross').onclick=()=>{$('gross').hidden=true};
 addEventListener('hashchange',()=>{$('gross').hidden=true});
