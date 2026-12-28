@@ -144,6 +144,9 @@ code{background:#3f2616;color:#f0e4c8}
 .deckel.hinten svg{width:150px}
 .blatt.tief .flaeche{box-shadow:inset 0 0 40px #7a522855}
 nav{position:relative;z-index:1500}
+.sonder{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:28px}
+.sonder img,.sonder .leer{width:340px;height:340px;font-size:130px}
+.sonder figcaption{font-size:28px;margin-top:14px}.sonder figcaption small{font-size:17px}
 </style></head><body>
 <section id="start">
  <h1 id="titel"></h1><p class="motto" id="motto"></p>
@@ -190,6 +193,13 @@ const rueckdeckel=()=>'<div class="deckel hinten"><svg viewBox="0 0 120 120"><g 
  '<path d="M36 84L80 40 M84 84L40 40 M68 30C80 30 90 40 90 52 M30 46L46 30 52 36 36 52Z"/></g></svg>'+
  '<p class="motto">'+sicher(daten.motto)+'</p><p class="ober">'+sicher(daten.titel)+'</p></div>';
 
+function sonderseite(){const meine=sammler.so||[];
+ return '<header><h2>Sondermünzen</h2><i>'+meine.length+' / '+daten.sonder.length+'</i></header><div class="sonder">'+
+  daten.sonder.map(([id,name,wann])=>{const hat=meine.includes(id);return '<figure class="gold">'+
+   (hat?'<img src="m/'+sicher(id)+'.webp" alt="'+sicher(name)+'">':'<div class="leer"><span>?</span></div>')+
+   '<figcaption>'+sicher(name)+'<small>Nur am '+sicher(wann)+'</small></figcaption></figure>'}).join('')+
+  '</div><footer>Respekt · Gemeinschaft · Glück auf!<em>Sonderseite</em></footer>';}
+
 function werte(){const habe=Object.keys(sammler.m).length, alle=daten.muenzen.length, b=daten.befehle;
  return '<div class="werte"><h2>Glück auf, Kumpel!</h2><p>Dieses Album gehört <strong>'+sicher(sammler.name)+
  '</strong>.</p><div class="schild"><h3>'+sicher(daten.motto)+'</h3><p><b>Respekt</b><br>Wir gehen anständig miteinander um.</p>'+
@@ -203,6 +213,7 @@ function werte(){const habe=Object.keys(sammler.m).length, alle=daten.muenzen.le
 /* Seiten werden erst befüllt, wenn sie in die Nähe kommen (sonst lädt das Handy 360 Bilder) */
 function aufbauen(){einzel=innerWidth<innerHeight;
  const seiten=[einband,werte];for(let i=0;i<Math.ceil(daten.muenzen.length/12);i++)seiten.push(()=>seite(i));
+ if(daten.sonder)seiten.push(sonderseite);
  /* hinten: innen eine Schlussseite, außen immer der Lederrücken */
  if(seiten.length%2==0)seiten.push(()=>'<div class="werte"><h2>Glück auf!</h2><p>Schicht zu Ende, Kumpel.</p><div class="schild"><h3>'+
   sicher(daten.motto)+'</h3><p>Respekt. Gemeinschaft. Keiner sammelt allein.</p></div><p>Bis zur nächsten Münze.</p></div>');
