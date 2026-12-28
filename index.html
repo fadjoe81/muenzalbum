@@ -158,6 +158,15 @@ figure img{cursor:zoom-in}
 @keyframes auf{from{opacity:0}}
 @keyframes hervor{from{transform:scale(.3);opacity:0}}
 #gross p{color:#ffd166;font-size:20px;margin:12px 0 0}
+#leiste{position:relative;z-index:1500;display:flex;align-items:center;gap:12px;width:min(600px,92vw);margin:6px auto 8px}
+#regler{flex:1;height:22px;cursor:pointer;accent-color:#c8913f}
+#seitenzahl{font:14px 'Segoe UI',sans-serif;opacity:.8;min-width:58px;text-align:right}
+#buch.schnell .blatt,#buch.schnell #innen{transition:none}
+.gesamt b{font-size:1.2em}
+#frage .tausch{width:min(560px,92vw);max-height:86vh;overflow:auto}
+.partner{border-top:1px solid #8886;padding:10px 0}
+#frage .partner button{margin:6px 4px 0;background:linear-gradient(#5a5f69,#3d4149);font-size:14px;padding:7px 12px}
+#befehl{display:block;margin-top:10px;word-break:break-all;user-select:all}
 </style></head><body><div id="gross" hidden></div>
 <section id="start">
  <h1 id="titel"></h1><p class="motto" id="motto"></p>
@@ -167,6 +176,7 @@ figure img{cursor:zoom-in}
 </section>
 <section id="album" hidden>
  <div id="platzhalter"><div id="buch"><div id="innen"></div></div></div>
+ <div id="leiste"><input type="range" id="regler" min="0" step="1" aria-label="Blättern"><span id="seitenzahl"></span></div>
  <nav><button id="heim">⌂ Alle Sammler</button><button id="zurueck">◀ Zurück</button><button id="weiter">Umblättern ▶</button></nav>
  <p class="hinweis">Seite anklicken zum Umblättern · Fragezeichen anklicken: Wer hat die Münze doppelt?</p>
 </section>
@@ -214,11 +224,13 @@ function sonderseite(s){const meine=sammler.so||[], teil=daten.sonder.slice(s*12
    '<figcaption>'+sicher(name)+'<small>Nur am '+sicher(wann)+'</small></figcaption></figure>'}).join('')+
   '</div><footer>Respekt · Gemeinschaft · Glück auf!<em>Sonderseite'+(n>12?' '+(s+1):'')+'</em></footer>';}
 
+function ausgegeben(){return daten.sammler.reduce((s,k)=>s+Object.values(k.m).reduce((a,b)=>a+b,0)+(k.so||[]).length,0)}
+
 function werte(){const habe=Object.keys(sammler.m).length, alle=daten.muenzen.length, b=daten.befehle;
  return '<div class="werte"><h2>Glück auf, Kumpel!</h2><p>Dieses Album gehört <strong>'+sicher(sammler.name)+
  '</strong>.</p><div class="schild"><h3>'+sicher(daten.motto)+'</h3><p><b>Respekt</b><br>Wir gehen anständig miteinander um.</p>'+
  '<p><b>Gemeinschaft</b><br>Keiner füllt sein Album allein. Wir tauschen fair.</p></div><div class="stand"><b>'+habe+
- '</b> von '+alle+' Münzen<span><i style="width:'+(100*habe/alle)+'%"></i></span></div><ul>'+
+ '</b> von '+alle+' Münzen<span><i style="width:'+(100*habe/alle)+'%"></i></span></div><p class="gesamt">Insgesamt ausgegeben: <b>'+ausgegeben().toLocaleString('de-DE')+'</b> Münzen</p><ul>'+
  '<li><code>'+sicher(b.album)+'</code> dein Link zum Album</li>'+
  '<li><code>'+sicher(b.tausch)+' @Name Münze gegen Münze</code></li>'+
  '<li><code>'+sicher(b.annehmen)+'</code> oder <code>'+sicher(b.ablehnen)+'</code></li>'+
@@ -248,11 +260,13 @@ function fuellen(b){if(b.voll)return;b.voll=true;
 
 function zeigen(){blaetter.forEach((b,i)=>{if(Math.abs(i-stand)<3)fuellen(b);const um=i<stand;b.classList.toggle('um',um);b.classList.toggle('tief',i!==stand&&i!==stand-1);
  b.style.zIndex=um?i+1:blaetter.length-i;if(einzel)b.style.visibility=um?'hidden':'visible'});
+ const max=einzel?blaetter.length-1:blaetter.length;$('regler').max=max;$('regler').value=stand;
+ $('seitenzahl').textContent=(stand+1)+' / '+(max+1);
  $('innen').style.transform=einzel?'none':'translateX('+(stand==0?-300:stand==blaetter.length?300:0)+'px)';}
 function blaettern(d){stand=Math.max(0,Math.min(einzel?blaetter.length-1:blaetter.length,stand+d));zeigen()}
 
 function passen(){if($('album').hidden)return;const w=einzel?600:1200;
- const s=Math.min(1.2,(innerWidth-16)/w,(innerHeight-120)/820);
+ const s=Math.min(1.2,(innerWidth-16)/w,(innerHeight-165)/820);
  $('buch').style.transform='scale('+s+')';$('platzhalter').style.width=w*s+'px';$('platzhalter').style.height=820*s+'px';}
 
 function ansicht(){const name=decodeURIComponent(location.hash.slice(1)).toLowerCase();
@@ -272,17 +286,34 @@ function auflisten(){const s=$('suche').value.trim().toLowerCase(), alle=daten.m
   :'Noch hat niemand eine Münze. Der erste Kumpel kann du sein!';}
 
 function fragen(nr){const m=daten.muenzen.find(x=>x[0]===nr);
- const wer=daten.sammler.filter(k=>k!==sammler&&k.m[nr]>1);
- $('frage').innerHTML='<div><h3>'+sicher(m[2])+' (Nr. '+nr3(nr)+')</h3><p>'+(wer.length
-  ?'Doppelt bei:<br><b>'+wer.slice(0,30).map(k=>sicher(k.name)).join(', ')+'</b><br><br>Tauschen geht nur im Chat:<br><code>'+
-   sicher(daten.befehle.tausch)+' @'+sicher(wer[0].login)+' DeineMünze gegen '+sicher(m[2])+'</code>'
-  :'Zurzeit hat sie niemand doppelt.')+'</p><button>Schließen</button></div>';$('frage').hidden=false;}
+ const doppelt=daten.muenzen.filter(x=>sammler.m[x[0]]>1);
+ /* wer die gesuchte Münze doppelt hat, und welche meiner Doppelten ihm fehlen */
+ const wer=daten.sammler.filter(k=>k!==sammler&&k.m[nr]>1)
+  .map(k=>({k,braucht:doppelt.filter(x=>!k.m[x[0]])})).sort((a,b)=>b.braucht.length-a.braucht.length);
+ const zeile=({k,braucht})=>'<div class="partner"><b>'+sicher(k.name)+'</b><br>'+(!doppelt.length?'':!braucht.length?
+  'braucht keine deiner Doppelten':'braucht von dir:<br>'+braucht.slice(0,8).map(x=>'<button data-befehl="'+
+  sicher(daten.befehle.tausch+' @'+k.login+' '+x[0]+' gegen '+nr)+'">'+sicher(x[2])+' 📋</button>').join('')+
+  (braucht.length>8?'<br>und '+(braucht.length-8)+' weitere':''))+'</div>';
+ $('frage').innerHTML='<div class="tausch"><h3>'+sicher(m[2])+' (Nr. '+nr3(nr)+')</h3>'+(!wer.length?'<p>Zurzeit hat sie niemand doppelt.</p>':
+  '<p>'+(doppelt.length?'Tippe auf deine Münze, die du dafür gibst. Der Befehl wird kopiert, füge ihn im Twitch-Chat ein.'
+  :'Du hast noch nichts doppelt, zum Tauschen brauchst du eine doppelte Münze.')+'</p>'+wer.slice(0,30).map(zeile).join('')+
+  '<code id="befehl" hidden></code><p id="kopiert"></p>')+'<button class="zu">Schließen</button></div>';$('frage').hidden=false;}
 
-$('frage').onclick=e=>{if(e.target.id=='frage'||e.target.tagName=='BUTTON')$('frage').hidden=true};
+$('frage').onclick=e=>{const k=e.target.closest('[data-befehl]');
+ if(k){const text=k.dataset.befehl, feld=$('befehl');feld.textContent=text;feld.hidden=false;
+  const geht=()=>{$('kopiert').textContent='Kopiert ✓ Jetzt im Chat einfügen.'};
+  /* zweiter Weg, falls der Browser den ersten sperrt */
+  const nicht=()=>{getSelection().selectAllChildren(feld);let ok=false;try{ok=document.execCommand('copy')}catch(x){}
+   if(ok)geht();else $('kopiert').textContent='Bitte den markierten Befehl selbst kopieren.'};
+  navigator.clipboard?navigator.clipboard.writeText(text).then(geht,nicht):nicht();
+  feld.scrollIntoView({block:'nearest'});return}
+ if(e.target.id=='frage'||e.target.classList.contains('zu'))$('frage').hidden=true};
 $('liste').onclick=e=>{const k=e.target.closest('.karte');if(k)location.hash=k.dataset.login};
 $('suche').oninput=auflisten;$('heim').onclick=()=>{$('suche').value='';location.hash=''};
+$('regler').oninput=e=>{$('buch').classList.add('schnell');stand=+e.target.value;zeigen()};
+$('regler').onchange=()=>$('buch').classList.remove('schnell');
 $('weiter').onclick=()=>blaettern(1);$('zurueck').onclick=()=>blaettern(-1);
-addEventListener('keydown',e=>{if(!$('gross').hidden){if(e.key=='Escape')$('gross').hidden=true;return}if($('album').hidden)return;if(e.key=='ArrowRight')blaettern(1);if(e.key=='ArrowLeft')blaettern(-1)});
+addEventListener('keydown',e=>{if(!$('gross').hidden){if(e.key=='Escape')$('gross').hidden=true;return}if($('album').hidden||e.target.id=='regler')return;if(e.key=='ArrowRight')blaettern(1);if(e.key=='ArrowLeft')blaettern(-1)});
 addEventListener('resize',()=>{if(sammler&&einzel!==(innerWidth<innerHeight)){aufbauen();stand=0;zeigen()}passen()});
 function gross(f){const i=f.querySelector('img');
  $('gross').innerHTML='<figure class="'+f.className+'"><img src="'+i.getAttribute('src')+'" alt="'+sicher(i.alt)+'">'+f.querySelector('figcaption').outerHTML+
