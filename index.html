@@ -68,6 +68,82 @@ nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #frage>div{background:#efe3c8;color:#33261b;border-radius:14px;padding:24px 30px;border:4px double #6b4a2b;line-height:1.6;
  max-width:92%;max-height:80%;overflow:auto}
 #frage button{margin-top:16px}
+
+/* Modernes Design: Anthrazit, weiche Karten, Windows-Blau als Akzent */
+:root{--grund:#1d1f23;--karte:#2a2d33;--karte2:#33373f;--rand:#454a54;--text:#eef0f3;--leise:#a7adb8;--akzent:#2b95e8}
+body{background:radial-gradient(1200px 700px at 50% -10%,#343a46,transparent),var(--grund);color:var(--text);
+ font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif}
+#start h1{color:var(--text);text-shadow:none;font-weight:700;letter-spacing:-1px}
+#start .motto,.motto{color:#7fc0ff;text-shadow:none;font-style:normal;font-weight:300}
+.werbung,.hinweis{color:var(--leise)}
+#suche{font:17px inherit;background:var(--karte);color:var(--text);border:1px solid var(--rand);outline:none;
+ box-shadow:inset 0 2px 6px #0006}
+#suche:focus{border-color:var(--akzent);box-shadow:0 0 0 3px #2b95e855}
+button{font:600 15px 'Segoe UI',system-ui,sans-serif;color:var(--text);border:0;border-radius:12px;padding:10px 18px;
+ background:linear-gradient(#4b505b,#383c45);box-shadow:inset 0 1px 0 #ffffff26,0 4px 0 #15161a,0 8px 18px #0007;
+ transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff26,0 1px 0 #15161a}
+#weiter,#frage button{background:linear-gradient(#3aa3f5,#1673c4)}
+#liste{padding-bottom:8px}
+.karte{padding:14px 18px}
+.karte span,.stand span{border:0;background:#14161a;border-radius:8px}
+.karte i,.stand i{background:linear-gradient(90deg,#1673c4,#5cb8ff)!important;border-radius:8px}
+.flaeche,.rueck{color:var(--text);box-shadow:0 20px 50px #000a,inset 0 0 0 1px #ffffff14}
+.flaeche{background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 9%),linear-gradient(160deg,#343841,#23262b);border-radius:6px 22px 22px 6px}
+.rueck{background:linear-gradient(270deg,rgba(0,0,0,.35),transparent 9%),linear-gradient(200deg,#343841,#23262b);border-radius:22px 6px 6px 22px}
+.einzel .flaeche{border-radius:20px}
+header{border-bottom:1px solid var(--rand)}header h2{font-variant:normal;letter-spacing:0;font-weight:600}header i{color:var(--leise);font-style:normal}
+footer{border-top:1px solid var(--rand);color:var(--leise)}
+figure{background:#ffffff08;border-radius:16px}
+.leer{border-width:3px;background:#00000040;box-shadow:inset 0 4px 14px #0008}
+.bronze{--m:#d2895a}.silber{--m:#c3c9d2}.gold{--m:#e8bd45}.platin{--m:#8fc1f5}
+.mal{background:var(--akzent);font-weight:700}
+.deckel{background:radial-gradient(circle at 50% 25%,#424957,#1f2227 70%);color:var(--text);
+ box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 0 0 16px #00000026}
+.deckel svg{color:#7fc0ff}
+.deckel h1{text-shadow:0 4px 18px #0009;letter-spacing:0}
+.ober{font-variant:normal;letter-spacing:6px;text-transform:uppercase;font-size:17px;color:var(--leise)}
+.werte h2{font-variant:normal}
+.schild{border:1px solid var(--rand);background:#ffffff0a;border-radius:18px}
+.schild h3{font-style:normal;font-weight:300;color:#7fc0ff}
+code{background:#14161a;color:#bfe0ff;border-radius:6px;padding:2px 8px}
+#frage{backdrop-filter:blur(6px)}
+#frage>div{background:var(--karte);color:var(--text);border:1px solid var(--rand);border-radius:20px;box-shadow:0 30px 70px #000b}
+
+/* Das Buch: leicht abgegriffenes Leder mit Naht, innen leicht vergilbtes Papier */
+:root{--korn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+ --abrieb:radial-gradient(ellipse 55% 30% at 8% 4%,#d9a06a80,transparent 70%),radial-gradient(ellipse 40% 26% at 96% 97%,#d9a06a70,transparent 70%),
+  radial-gradient(ellipse 30% 45% at 100% 30%,#c98a5540,transparent 70%),radial-gradient(ellipse 60% 18% at 40% 101%,#c98a5550,transparent 70%),
+  radial-gradient(ellipse 50% 40% at 62% 45%,#00000038,transparent 70%);
+ --leder:linear-gradient(140deg,#6d4128,#4a2a18 45%,#3a2012 70%,#5b351f)}
+.flaeche,.rueck{color:#33261b;border:18px solid transparent;outline:2px dashed #d8b58070;outline-offset:-10px;padding:14px 18px;
+ box-shadow:0 22px 50px #000b,inset 0 0 40px #7a522855,inset 0 0 4px #0009}
+.flaeche{background:linear-gradient(90deg,#00000055,transparent 9%) padding-box,radial-gradient(circle at 60% 40%,#f0e4c8,#d8c39a) padding-box,
+ var(--korn) border-box,var(--abrieb) border-box,var(--leder) border-box;border-radius:8px 24px 24px 8px}
+.rueck{background:linear-gradient(270deg,#00000055,transparent 9%) padding-box,radial-gradient(circle at 40% 40%,#f0e4c8,#d8c39a) padding-box,
+ var(--korn) border-box,var(--abrieb) border-box,var(--leder) border-box;border-radius:24px 8px 8px 24px}
+.einzel .flaeche{border-radius:20px}
+.flaeche.voll{padding:0;border:0;outline:none}
+header{border-bottom:3px double #6b4a2b}header h2{font-family:Georgia,serif;font-variant:small-caps;letter-spacing:2px}header i,footer{color:#6b4a2b}
+footer{border-top:1px solid #6b4a2b}
+figure{background:none}
+.leer{background:#00000014;box-shadow:inset 0 3px 12px #0005}
+.bronze{--m:#8a4c28}.silber{--m:#5d6168}.gold{--m:#80620c}.platin{--m:#3f608c}
+.deckel{color:#e3bd6a;background:var(--korn),var(--abrieb),var(--leder);border-radius:inherit;
+ box-shadow:inset 0 0 0 12px #00000040,inset 0 0 0 14px #c99d5266,inset 0 0 90px #000a;outline:2px dashed #d8b58080;outline-offset:-26px}
+.deckel svg{color:#e3bd6a;filter:drop-shadow(0 2px 0 #1c0f06)}
+.deckel h1{font-family:Georgia,serif;text-shadow:0 -1px 0 #fff0c4,0 2px 0 #4a2f10,0 5px 9px #000}
+.deckel .motto{color:#e3bd6a;font-style:italic;text-shadow:0 2px 3px #000}
+.ober{color:#cfa868;text-transform:none;letter-spacing:4px;font-variant:small-caps;font-size:22px}
+.werte h2{font-family:Georgia,serif;font-variant:small-caps}
+.schild{border:4px double #6b4a2b;background:#0000000d}.schild h3{color:#5a3620;font-style:italic;font-weight:400}
+.karte span{background:#14161a}.werte .stand span{background:#00000022;border:1px solid #6b4a2b}
+.werte .stand i{background:linear-gradient(90deg,#7a4526,#b4794a)!important}
+code{background:#3f2616;color:#f0e4c8}
+.deckel.hinten svg{width:150px}
+.blatt.tief .flaeche{box-shadow:inset 0 0 40px #7a522855}
+nav{position:relative;z-index:1500}
 </style></head><body>
 <section id="start">
  <h1 id="titel"></h1><p class="motto" id="motto"></p>
@@ -109,6 +185,11 @@ const einband=()=>'<div class="deckel"><svg viewBox="0 0 200 150"><g fill="none"
  '<path d="M10 140H190 M20 140V104H62V140 M32 104V66H42V104"/></g></svg><p class="ober">Das Sammelalbum von</p><h1>'+
  sicher(sammler.name)+'</h1><p class="motto">'+sicher(daten.motto)+'</p><p class="ober">bei '+sicher(daten.titel)+'</p></div>';
 
+const rueckdeckel=()=>'<div class="deckel hinten"><svg viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="3">'+
+ '<circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="48"/>'+
+ '<path d="M36 84L80 40 M84 84L40 40 M68 30C80 30 90 40 90 52 M30 46L46 30 52 36 36 52Z"/></g></svg>'+
+ '<p class="motto">'+sicher(daten.motto)+'</p><p class="ober">'+sicher(daten.titel)+'</p></div>';
+
 function werte(){const habe=Object.keys(sammler.m).length, alle=daten.muenzen.length, b=daten.befehle;
  return '<div class="werte"><h2>Glück auf, Kumpel!</h2><p>Dieses Album gehört <strong>'+sicher(sammler.name)+
  '</strong>.</p><div class="schild"><h3>'+sicher(daten.motto)+'</h3><p><b>Respekt</b><br>Wir gehen anständig miteinander um.</p>'+
@@ -122,7 +203,10 @@ function werte(){const habe=Object.keys(sammler.m).length, alle=daten.muenzen.le
 /* Seiten werden erst befüllt, wenn sie in die Nähe kommen (sonst lädt das Handy 360 Bilder) */
 function aufbauen(){einzel=innerWidth<innerHeight;
  const seiten=[einband,werte];for(let i=0;i<Math.ceil(daten.muenzen.length/12);i++)seiten.push(()=>seite(i));
- if(seiten.length%2)seiten.push(()=>'<div class="deckel"><p class="motto">'+sicher(daten.motto)+'</p><p class="ober">Glück auf!</p></div>');
+ /* hinten: innen eine Schlussseite, außen immer der Lederrücken */
+ if(seiten.length%2==0)seiten.push(()=>'<div class="werte"><h2>Glück auf!</h2><p>Schicht zu Ende, Kumpel.</p><div class="schild"><h3>'+
+  sicher(daten.motto)+'</h3><p>Respekt. Gemeinschaft. Keiner sammelt allein.</p></div><p>Bis zur nächsten Münze.</p></div>');
+ seiten.push(rueckdeckel);
  const paare=[];
  if(einzel)seiten.forEach(s=>paare.push([s]));else for(let i=0;i<seiten.length;i+=2)paare.push([seiten[i],seiten[i+1]]);
  $('buch').style.width=(einzel?600:1200)+'px';$('buch').classList.toggle('einzel',einzel);
@@ -136,7 +220,7 @@ function fuellen(b){if(b.voll)return;b.voll=true;
  b.innerHTML=b.inhalt.map((s,i)=>{const h=s();return '<div class="flaeche'+(i?' rueck':'')+
   (h.startsWith('<div class="deckel')?' voll':'')+'">'+h+'</div>'}).join('');}
 
-function zeigen(){blaetter.forEach((b,i)=>{if(Math.abs(i-stand)<3)fuellen(b);const um=i<stand;b.classList.toggle('um',um);
+function zeigen(){blaetter.forEach((b,i)=>{if(Math.abs(i-stand)<3)fuellen(b);const um=i<stand;b.classList.toggle('um',um);b.classList.toggle('tief',i!==stand&&i!==stand-1);
  b.style.zIndex=um?i+1:blaetter.length-i;if(einzel)b.style.visibility=um?'hidden':'visible'});
  $('innen').style.transform=einzel?'none':'translateX('+(stand==0?-300:stand==blaetter.length?300:0)+'px)';}
 function blaettern(d){stand=Math.max(0,Math.min(einzel?blaetter.length-1:blaetter.length,stand+d));zeigen()}
