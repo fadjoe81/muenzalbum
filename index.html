@@ -312,7 +312,12 @@ function aufbauen(){einzel=innerWidth<innerHeight;
 
 function fuellen(b){if(b.voll)return;b.voll=true;
  b.innerHTML=b.inhalt.map((s,i)=>{const h=s();return '<div class="flaeche'+(i?' rueck':'')+
-  (h.startsWith('<div class="deckel')?' voll':'')+'">'+h+'</div>'}).join('');}
+  (h.startsWith('<div class="deckel')?' voll':'')+'">'+h+'</div>'}).join('');einpassen(b);}
+
+/* Lange Twitch-Namen: Schrift auf dem Einband so weit verkleinern, dass der Name in die Naht passt */
+function einpassen(b){b.querySelectorAll('.deckel h1').forEach(h=>{h.style.fontSize='';h.style.width='min-content';
+ const breit=h.offsetWidth, platz=h.parentElement.clientWidth-90;h.style.width='';
+ if(breit>platz)h.style.fontSize=Math.floor(parseFloat(getComputedStyle(h).fontSize)*platz/breit)+'px'});}
 
 function zeigen(){blaetter.forEach((b,i)=>{if(Math.abs(i-stand)<3)fuellen(b);const um=i<stand;b.classList.toggle('um',um);b.classList.toggle('tief',i!==stand&&i!==stand-1);
  b.style.zIndex=um?i+1:blaetter.length-i;if(einzel)b.style.visibility=um?'hidden':'visible'});
