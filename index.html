@@ -149,6 +149,17 @@ nav{position:relative;z-index:1500}
 .sonder figcaption{font-size:28px;margin-top:14px}.sonder figcaption small{font-size:17px}
 .mittel{gap:20px 0}.mittel figure{width:50%}.mittel img,.mittel .leer{width:210px;height:210px;font-size:84px}.mittel figcaption{font-size:19px;margin-top:8px}.mittel figcaption small{font-size:14px}
 figure img{cursor:zoom-in}
+.deckel{position:relative}
+.deckel .cover{position:absolute;top:34px;right:34px;z-index:2}
+.deckel .cover img{width:165px;height:165px;filter:drop-shadow(0 8px 12px #000c)}
+.cover figcaption{display:none}
+.klein{gap:16px 0}.klein figure{width:33.3%}.klein img,.klein .leer{width:150px;height:150px;font-size:60px}
+.klein figcaption{font-size:16px;margin-top:6px}.klein figcaption small{font-size:12px}
+.mitchef{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px 0}
+.mitchef figure{width:33.3%}.mitchef img,.mitchef .leer{width:130px;height:130px;font-size:52px}
+.mitchef figure.chef{width:100%}.mitchef .chef img,.mitchef .chef .leer{width:220px;height:220px;font-size:90px}
+.mitchef .chef figcaption{font-size:24px}
+.nochnicht{align-self:center;grid-column:1/-1;grid-row:1/-1;text-align:center;font-size:20px;font-style:italic}
 #gross{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:#0d0e10e6;cursor:zoom-out;animation:auf .2s}
 #gross[hidden]{display:none}
 #gross figure{margin:0;text-align:center;animation:hervor .35s cubic-bezier(.2,1.3,.4,1)}
@@ -216,7 +227,13 @@ function seite(i){const teil=daten.muenzen.slice(i*12,i*12+12);
  return '<header><h2>'+(THEMEN[i]||'Münzen')+'</h2><i>'+habe+' / '+teil.length+'</i></header><div class="raster">'+
   teil.map(platz).join('')+'</div><footer>Respekt · Gemeinschaft · Glück auf!<em>Seite '+(i+1)+'</em></footer>';}
 
-const einband=()=>'<div class="deckel"><svg viewBox="0 0 200 150"><g fill="none" stroke="currentColor" stroke-width="3">'+
+/* persönlich geprägte Münzen: [id, Name, 'team'|'kumpel', login] */
+const gepraegt=()=>daten.gepraegt||[];
+function cover(){const p=gepraegt().find(p=>p[3]===sammler.login);if(!p||sammler.gemeinschaft)return '';
+ return '<figure class="gold cover"'+seit(p[0])+'><img src="m/'+sicher(p[0])+'.png" alt="Münze von '+sicher(p[1])+'"><figcaption>'+
+  sicher(p[1])+'<small>Persönlich geprägt</small></figcaption></figure>';}
+
+const einband=()=>'<div class="deckel">'+cover()+'<svg viewBox="0 0 200 150"><g fill="none" stroke="currentColor" stroke-width="3">'+
  '<path d="M70 140 L88 40 H112 L130 140 M112 48 L170 140 M78 96 H122 M83 68 H117 M88 40 L122 96 M112 40 L78 96"/>'+
  '<circle cx="100" cy="28" r="17"/><path d="M100 11V45 M83 28H117 M88 16L112 40 M112 16L88 40"/>'+
  '<path d="M10 140H190 M20 140V104H62V140 M32 104V66H42V104"/></g></svg><p class="ober">Das Sammelalbum '+(sammler.gemeinschaft?'':'von')+'</p><h1>'+
@@ -227,13 +244,31 @@ const rueckdeckel=()=>'<div class="deckel hinten"><svg viewBox="0 0 120 120"><g 
  '<path d="M36 84L80 40 M84 84L40 40 M68 30C80 30 90 40 90 52 M30 46L46 30 52 36 36 52Z"/></g></svg>'+
  '<p class="motto">'+sicher(daten.motto)+'</p><p class="ober">'+sicher(daten.titel)+'</p></div>';
 
-function sonderseite(s){const meine=sammler.so||[], teil=daten.sonder.slice(s*12,s*12+12), n=daten.sonder.length;
- const art=n==1?'sonder':n<=4?'sonder mittel':'raster';
+function sonderseite(s){const meine=(sammler.so||[]).filter(x=>daten.sonder.some(y=>y[0]===x)), teil=daten.sonder.slice(s*12,s*12+12), n=daten.sonder.length;
+ const art=groesse(n);
  return '<header><h2>Sondermünzen</h2><i>'+meine.length+' / '+n+'</i></header><div class="'+art+'">'+
-  teil.map(([id,name,wann])=>{const hat=meine.includes(id);return '<figure class="gold"'+seit(id)+'>'+
-   (hat?'<img src="m/'+sicher(id)+'.webp" alt="'+sicher(name)+'">':'<div class="leer"><span>?</span></div>')+
-   '<figcaption>'+sicher(name)+'<small>Nur am '+sicher(wann)+'</small></figcaption></figure>'}).join('')+
+  teil.map(([id,name,wann,endung])=>muenzplatz(id,name,'Nur am '+wann,endung||'webp',meine.includes(id))).join('')+
   '</div><footer>Respekt · Gemeinschaft · Glück auf!<em>Sonderseite'+(n>12?' '+(s+1):'')+'</em></footer>';}
+
+/* Je mehr Münzen auf einer Seite, desto kleiner: 1, bis 4, bis 9, sonst 12 im Raster */
+const groesse=n=>n<=1?'sonder':n<=4?'sonder mittel':n<=9?'sonder klein':'raster';
+const muenzplatz=(id,name,unter,endung,hat,extra)=>'<figure class="gold'+(extra||'')+'"'+seit(id)+'>'+(hat?'<img loading="lazy" src="m/'+
+ sicher(id)+'.'+endung+'" alt="'+sicher(name)+'">':'<div class="leer"><span>?</span></div>')+'<figcaption>'+sicher(name)+
+ '<small>'+sicher(unter)+'</small></figcaption></figure>';
+
+/* Im Team steht der Streamer groß oben in der Mitte, die anderen darunter */
+function praegeseiten(gruppe){const alle=gepraegt().filter(p=>p[2]===gruppe), meine=sammler.so||[];
+ const chef=gruppe==='team'?alle.find(p=>p[3]===daten.chef):null, liste=alle.filter(p=>p!==chef);
+ const titel=gruppe==='team'?'Das Team':'Die Kumpels', teile=[];
+ const erste=chef?6:12;
+ teile.push(liste.slice(0,erste));for(let i=erste;i<liste.length;i+=12)teile.push(liste.slice(i,i+12));
+ const platz=p=>muenzplatz(p[0],p[1],'Persönlich geprägt','png',meine.includes(p[0]));
+ return teile.map((teil,s)=>()=>{const oben=chef&&s===0;
+  const art=oben?'mitchef':groesse(alle.length-(chef?1:0));
+  return '<header><h2>'+titel+'</h2><i>'+alle.filter(p=>meine.includes(p[0])).length+' / '+alle.length+'</i></header><div class="'+art+'">'+
+   (oben?muenzplatz(chef[0],chef[1],'Persönlich geprägt','png',meine.includes(chef[0]),' chef'):'')+
+   (teil.length?teil.map(platz).join(''):oben?'':'<p class="nochnicht">Hier ist noch keine Münze geprägt.</p>')+
+   '</div><footer>Respekt · Gemeinschaft · Glück auf!<em>'+titel+(teile.length>1?' '+(s+1):'')+'</em></footer>';});}
 
 function ausgegeben(){return daten.sammler.reduce((s,k)=>s+Object.values(k.m).reduce((a,b)=>a+b,0)+(k.so||[]).length,0)}
 
@@ -258,6 +293,7 @@ function werte(){if(sammler.gemeinschaft)return werteAlle();const habe=Object.ke
 function aufbauen(){einzel=innerWidth<innerHeight;
  const seiten=[einband,werte];for(let i=0;i<Math.ceil(daten.muenzen.length/12);i++)seiten.push(()=>seite(i));
  for(let s=0;s<Math.ceil((daten.sonder||[]).length/12);s++)seiten.push(()=>sonderseite(s));
+ seiten.push(...praegeseiten('team'),...praegeseiten('kumpel'));
  /* hinten: innen eine Schlussseite, außen immer der Lederrücken */
  if(seiten.length%2==0)seiten.push(()=>'<div class="werte"><h2>Glück auf!</h2><p>Schicht zu Ende, Kumpel.</p><div class="schild"><h3>'+
   sicher(daten.motto)+'</h3><p>Respekt. Gemeinschaft. Keiner sammelt allein.</p></div><p>Bis zur nächsten Münze.</p></div>');
